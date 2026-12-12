@@ -3,19 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Falcon Tester Pro</title>
+<title>Falcon Tester Pro - Complete Laptop Diagnostic Suite</title>
 <style>
 :root{--bg:#090d16;--card:#131b2e;--panel:#1a243b;--hover:#273554;--pri:#3b82f6;--acc:#06b6d4;--ok:#10b981;--err:#ef4444;--warn:#f59e0b;--txt:#f8fafc;--mut:#94a3b8;--brd:#28354f}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
 body{background:var(--bg);color:var(--txt);line-height:1.5}
-#ann-bar{background:linear-gradient(90deg,#1d4ed8,#0891b2);color:#fff;text-align:center;padding:8px;font-size:.88rem;font-weight:600;display:none}
-header{background:var(--card);border-bottom:1px solid var(--brd);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+header{background:var(--card);border-bottom:1px solid var(--brd);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{background:linear-gradient(135deg,var(--pri),var(--acc));color:#fff;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem}
 .brand h1{font-size:1.3rem;display:flex;align-items:center;gap:8px}
 .badge{background:rgba(6,182,212,.15);color:var(--acc);border:1px solid var(--acc);font-size:.65rem;padding:2px 6px;border-radius:4px}
 .brand span{font-size:.78rem;color:var(--mut);display:block}
-button{background:var(--pri);color:#fff;border:none;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:.85rem}
+button{background:var(--pri);color:#fff;border:none;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:.85rem;transition:.15s}
 button:hover{opacity:.9}
 button.sec{background:var(--hover);border:1px solid var(--brd)}
 button.ok{background:var(--ok)}
@@ -38,13 +37,15 @@ button.err{background:var(--err)}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
 @media(max-width:800px){.g2{grid-template-columns:1fr}}
 .scard{background:var(--bg);border:1px solid var(--brd);padding:16px;border-radius:10px}
-.kb{display:flex;flex-direction:column;gap:6px;background:#060911;padding:14px;border-radius:10px;overflow-x:auto;border:1px solid var(--brd);margin-top:10px}
-.krow{display:flex;gap:5px;justify-content:center}
-.key{background:var(--panel);border:1px solid var(--brd);color:var(--txt);min-width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:600;user-select:none}
-.key.act{background:var(--warn);color:#000}
-.key.ok{background:var(--ok);color:#fff}
-.key.wide{min-width:75px}
-.key.spc{min-width:260px}
+.kb{display:flex;flex-direction:column;gap:6px;background:#060911;padding:15px;border-radius:10px;overflow-x:auto;border:1px solid var(--brd);margin-top:10px}
+.krow{display:flex;gap:6px;justify-content:center}
+.key{background:var(--panel);border:1px solid var(--brd);color:var(--txt);min-width:44px;height:44px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.76rem;font-weight:600;user-select:none;transition:transform .06s,background .1s;position:relative}
+.key small{font-size:.6rem;opacity:.85;margin-top:1px}
+.key.ok{background:var(--ok);color:#fff;border-color:#059669}
+.key.dbl{background:var(--acc);color:#041218;border-color:#0891b2;font-weight:700}
+.key.act{background:var(--warn)!important;color:#000!important;transform:scale(.91);box-shadow:0 0 12px rgba(245,158,11,.75);z-index:2}
+.key.wide{min-width:78px}
+.key.spc{min-width:270px}
 #scr-ov{position:fixed;inset:0;z-index:9999;display:none;cursor:pointer;align-items:center;justify-content:center}
 .utrack{width:100%;height:80px;background:#060911;border:1px solid var(--brd);border-radius:8px;position:relative;overflow:hidden;margin-top:10px}
 .ubox{width:55px;height:42px;background:var(--acc);border-radius:8px;position:absolute;top:19px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:.75rem}
@@ -66,25 +67,21 @@ video{width:100%;max-height:280px;background:#000;border-radius:8px;border:1px s
 .fg{margin-bottom:11px}
 .fg label{display:block;margin-bottom:4px;color:var(--mut);font-size:.84rem}
 .fg input{width:100%;padding:8px 11px;background:var(--bg);border:1px solid var(--brd);border-radius:6px;color:#fff}
-.tlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.titem{display:flex;align-items:center;gap:8px;background:var(--bg);padding:7px;border-radius:6px;font-size:.84rem}
 footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-top:1px solid var(--brd);margin-top:30px}
 @media print{body *{visibility:hidden}#rep-mod,#rep-mod *{visibility:visible}#rep-mod{position:absolute;left:0;top:0;background:#fff;color:#000;width:100%}.mcont{border:none;background:#fff;color:#000;max-width:100%}.fg input{border:none;background:transparent;color:#000;padding:0;font-weight:700}.noprint{display:none!important}}
 </style>
 </head>
 <body>
-<div id="ann-bar"></div>
 <header>
   <div class="brand">
     <div class="logo">FT</div>
     <div>
-      <h1><span id="stitle">Falcon Tester</span> <span class="badge">PRO SUITE</span></h1>
-      <span id="ssub">Laptop Hardware, Windows License &amp; Performance Suite</span>
+      <h1>Falcon Tester <span class="badge">PRO SUITE</span></h1>
+      <span>Laptop Hardware, Windows License &amp; Performance Suite</span>
     </div>
   </div>
   <div style="display:flex;gap:8px">
     <button class="ok" onclick="openRep()">Print Certificate</button>
-    <button class="sec" onclick="openAdm()">Admin</button>
   </div>
 </header>
 
@@ -112,11 +109,11 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 
   <div id="p-win" class="pnl act">
     <div class="phdr">
-      <div><h2>Windows Edition, Activation, Expiry &amp; System Info</h2><p style="color:var(--mut);font-size:.85rem">Click Copy Command, paste in Windows CMD or PowerShell, then upload <b>falcon-sysinfo.txt</b> from Desktop.</p></div>
+      <div><h2>Windows Edition, Activation, Expiry &amp; System Info</h2><p style="color:var(--mut);font-size:.85rem">Click <b>Copy Command</b>, paste into Windows <b>CMD</b> or <b>PowerShell</b>, press Enter, then upload <b>falcon-sysinfo.txt</b> from Desktop.</p></div>
       <div style="display:flex;gap:8px"><button class="ok" onclick="mark('win','PASS')">Pass</button><button class="err" onclick="mark('win','FAIL')">Fail</button></div>
     </div>
     <div class="cbox">
-      <span id="cmd1">Click Copy button to copy Windows &amp; License Audit Command</span>
+      <span id="cmd1">Generating command...</span>
       <button class="sec" onclick="copyWinCmd()">Copy Command</button>
     </div>
     <input type="file" accept=".txt" onchange="readSys(event)" style="background:var(--bg);padding:9px;border-radius:6px;border:1px solid var(--brd);color:#fff;margin-top:8px">
@@ -138,14 +135,15 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 
   <div id="p-kbd" class="pnl">
     <div class="phdr">
-      <div><h2>Keyboard &amp; Rollover Test</h2><p style="color:var(--mut);font-size:.85rem">Press keys to test switches and multi-key rollover.</p></div>
+      <div><h2>Keyboard &amp; Double-Press Highlight Test</h2><p style="color:var(--mut);font-size:.85rem">Yellow = Pressing Now | Green = Pressed 1x | Cyan = Pressed 2x+ (Double Press)</p></div>
       <div style="display:flex;gap:8px"><button class="sec" onclick="rstKbd()">Reset</button><button class="ok" onclick="mark('kbd','PASS')">Pass</button><button class="err" onclick="mark('kbd','FAIL')">Fail</button></div>
     </div>
     <div>
-      <span class="pill">Last: <b id="lkey" style="color:#38bdf8">None</b></span>
-      <span class="pill">Tested: <b id="kcnt" style="color:var(--ok)">0</b></span>
+      <span class="pill">Last Key: <b id="lkey" style="color:#38bdf8">None</b></span>
+      <span class="pill">Unique Tested: <b id="kcnt" style="color:var(--ok)">0</b></span>
+      <span class="pill">Total Presses: <b id="ktot" style="color:var(--acc)">0</b></span>
       <span class="pill">Max Rollover: <b id="krol" style="color:var(--warn)">0</b></span>
-      <label class="pill"><input type="checkbox" id="kbeep" checked> Beep</label>
+      <label class="pill" style="cursor:pointer"><input type="checkbox" id="kbeep" checked> Key Sound</label>
     </div>
     <div class="kb" id="vkb"></div>
   </div>
@@ -269,7 +267,7 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 <div class="modal" id="rep-mod">
   <div class="mcont">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h2 id="rtitle">Falcon Tester - Diagnostic Certificate</h2>
+      <h2>Falcon Tester - Diagnostic Certificate</h2>
       <button class="sec noprint" onclick="cls('rep-mod')">Close</button>
     </div>
     <p id="rdate" style="font-size:.8rem;color:var(--mut);margin-bottom:12px"></p>
@@ -286,79 +284,58 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
   </div>
 </div>
 
-<div class="modal" id="adm-mod">
-  <div class="mcont">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h2>Admin Control Panel</h2>
-      <button class="sec" onclick="cls('adm-mod')">Close</button>
-    </div>
-    <div id="alogin">
-      <div class="fg"><label>Password (Default: admin123)</label><input type="password" id="apass"></div>
-      <button onclick="doLogin()">Login</button>
-    </div>
-    <div id="aset" style="display:none">
-      <div class="fg"><label>Site / Shop Name</label><input id="ctitle"></div>
-      <div class="fg"><label>Subtitle</label><input id="csub"></div>
-      <div class="fg"><label>Banner Text</label><input id="cban"></div>
-      <div class="fg"><label>Footer Text</label><input id="cfoot"></div>
-      <div class="fg"><label>Modules</label><div class="tlist" id="mtog"></div></div>
-      <div class="fg"><label>New Password</label><input type="password" id="cnpass" placeholder="Optional"></div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <button class="ok" onclick="saveAdm()">Save</button>
-        <button class="err" onclick="rstAdm()">Reset</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<footer id="sfoot">Falcon Tester Pro • Complete Hardware Diagnostic Suite</footer>
+<footer>Falcon Tester Pro • Complete Hardware Diagnostic Suite</footer>
 
 <script>
-const winAuditCmd = 'powershell -NoProfile -Command "$os=Get-CimInstance Win32_OperatingSystem;$cs=Get-CimInstance Win32_ComputerSystem;$b=Get-CimInstance Win32_BIOS;$c=Get-CimInstance Win32_Processor;$d=(Get-CimInstance Win32_DiskDrive|%{$_.Model+\' [\'+$_.Status+\']\'}) -join \' | \';$l=Get-CimInstance SoftwareLicensingProduct -Filter \\"Name like \'Windows%\' and PartialProductKey is not null\\"|Select -First 1;$exp=if($l.GracePeriodRemaining -gt 0){(Get-Date).AddMinutes($l.GracePeriodRemaining).ToString(\'dd-MMM-yyyy\')+\' (\'+[math]::Round($l.GracePeriodRemaining/1440,1)+\' Days Left)\'}elseif($l.LicenseStatus -eq 1){\'(Never Expires)\'}else{\'Not Activated / Expired\'};$st=switch($l.LicenseStatus){1{\'Activated (Licensed)\'}5{\'Not Activated\'}default{\'Grace / Unlicensed\'}};@(\'WIN=\'+$os.Caption,\'BUILD=\'+$os.BuildNumber,\'ACT=\'+$st,\'EXP=\'+$exp,\'KEY=\'+$l.PartialProductKey,\'MOD=\'+$cs.Manufacturer+\' \'+$cs.Model,\'SER=\'+$b.SerialNumber,\'BIOS=\'+$b.SMBIOSBIOSVersion,\'CPU=\'+$c.Name,\'RAM=\'+[math]::Round($cs.TotalPhysicalMemory/1GB,2)+\' GB\',\'DISK=\'+$d)|Out-File -Encoding UTF8 \\"$env:USERPROFILE\\Desktop\\falcon-sysinfo.txt\\""';
-document.getElementById('cmd1').innerText = winAuditCmd;
+const psScript = `$os=Get-CimInstance Win32_OperatingSystem
+$cs=Get-CimInstance Win32_ComputerSystem
+$b=Get-CimInstance Win32_BIOS
+$c=Get-CimInstance Win32_Processor
+$d=(Get-CimInstance Win32_DiskDrive | ForEach-Object { $_.Model + ' [' + $_.Status + ']' }) -join ' | '
+$l=Get-CimInstance SoftwareLicensingProduct | Where-Object { $_.Name -like 'Windows*' -and $_.PartialProductKey } | Select-Object -First 1
+if($l.GracePeriodRemaining -gt 0){
+  $exp=(Get-Date).AddMinutes($l.GracePeriodRemaining).ToString('dd-MMM-yyyy HH:mm') + ' (' + [math]::Round($l.GracePeriodRemaining/1440,1) + ' Days Left)'
+}elseif($l.LicenseStatus -eq 1){
+  $exp='Permanent Activation (Never Expires)'
+}else{
+  $exp='Not Activated / Expired'
+}
+$st=switch($l.LicenseStatus){1{'Activated (Licensed)'}5{'Not Activated'}default{'Grace / Unlicensed'}}
+$out=@(
+  'WIN='+$os.Caption,
+  'BUILD='+$os.BuildNumber+' ('+$os.OSArchitecture+')',
+  'ACT='+$st,
+  'EXP='+$exp,
+  'KEY='+$l.PartialProductKey,
+  'MOD='+$cs.Manufacturer+' '+$cs.Model,
+  'SER='+$b.SerialNumber,
+  'BIOS='+$b.SMBIOSBIOSVersion,
+  'CPU='+$c.Name,
+  'RAM='+[math]::Round($cs.TotalPhysicalMemory/1GB,2)+' GB',
+  'DISK='+$d
+)
+$out | Out-File -Encoding UTF8 "$env:USERPROFILE\\Desktop\\falcon-sysinfo.txt"`;
+
+function toUTF16LEBase64(str){
+  const buf = new ArrayBuffer(str.length * 2);
+  const view = new DataView(buf);
+  for(let i=0;i<str.length;i++) view.setUint16(i*2, str.charCodeAt(i), true);
+  let bin = '';
+  const bytes = new Uint8Array(buf);
+  for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+const safeWinCmd = 'powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ' + toUTF16LEBase64(psScript);
+document.getElementById('cmd1').innerText = safeWinCmd;
 
 function copyWinCmd(){
-  navigator.clipboard.writeText(winAuditCmd);
-  alert("Windows Audit Command copied! Paste it into CMD or PowerShell and press Enter.");
+  navigator.clipboard.writeText(safeWinCmd);
+  alert("Command Copied! Paste it into CMD or PowerShell and press Enter.");
 }
 
-const defCfg={title:"Falcon Tester",sub:"Laptop Hardware, Windows License & Performance Suite",ban:"",foot:"Falcon Tester Pro • Complete Hardware Diagnostic Suite",pass:"admin123",mods:{win:true,bat:true,kbd:true,dsp:true,cam:true,aud:true,mou:true,str:true,net:true}};
-let cfg=JSON.parse(localStorage.getItem('ft_pro'))||defCfg;
 const res={win:'PENDING',bat:'PENDING',kbd:'PENDING',dsp:'PENDING',cam:'PENDING',aud:'PENDING',mou:'PENDING',str:'PENDING',net:'PENDING'};
-
-function apply(){
-  document.getElementById('stitle').innerText=cfg.title;
-  document.getElementById('ssub').innerText=cfg.sub;
-  document.getElementById('sfoot').innerText=cfg.foot;
-  const b=document.getElementById('ann-bar');
-  if(cfg.ban&&cfg.ban.trim()){b.innerText=cfg.ban;b.style.display='block'}else{b.style.display='none'}
-  document.querySelectorAll('.tbtn').forEach(x=>{const m=x.dataset.tab;x.style.display=cfg.mods[m]?'flex':'none'});
-}
-function openAdm(){document.getElementById('adm-mod').style.display='flex'}
 function cls(i){document.getElementById(i).style.display='none'}
-function doLogin(){
-  if(document.getElementById('apass').value===cfg.pass){
-    document.getElementById('alogin').style.display='none';
-    document.getElementById('aset').style.display='block';
-    document.getElementById('ctitle').value=cfg.title;
-    document.getElementById('csub').value=cfg.sub;
-    document.getElementById('cban').value=cfg.ban;
-    document.getElementById('cfoot').value=cfg.foot;
-    const t=document.getElementById('mtog');t.innerHTML='';
-    Object.keys(cfg.mods).forEach(m=>{t.innerHTML+='<label class="titem"><input type="checkbox" id="c-'+m+'" '+(cfg.mods[m]?'checked':'')+'>'+m.toUpperCase()+'</label>'});
-  }else alert("Wrong Password!");
-}
-function saveAdm(){
-  cfg.title=document.getElementById('ctitle').value||defCfg.title;
-  cfg.sub=document.getElementById('csub').value;
-  cfg.ban=document.getElementById('cban').value;
-  cfg.foot=document.getElementById('cfoot').value;
-  const np=document.getElementById('cnpass').value;if(np.trim())cfg.pass=np;
-  Object.keys(cfg.mods).forEach(m=>{cfg.mods[m]=document.getElementById('c-'+m).checked});
-  localStorage.setItem('ft_pro',JSON.stringify(cfg));apply();cls('adm-mod');
-}
-function rstAdm(){localStorage.removeItem('ft_pro');cfg=JSON.parse(JSON.stringify(defCfg));apply();cls('adm-mod')}
-
 function tab(id){
   document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('act'));
   document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('act'));
@@ -369,7 +346,7 @@ function mark(m,s){
   res[m]=s;const d=document.getElementById('d-'+m);
   d.classList.remove('pass','fail');d.classList.add(s==='PASS'?'pass':'fail');
 }
-function cp(i){navigator.clipboard.writeText(document.getElementById(i).innerText);alert("Copied! Paste in CMD/PowerShell.")}
+function cp(i){navigator.clipboard.writeText(document.getElementById(i).innerText);alert("Copied! Paste in CMD.")}
 
 async function initSys(){
   const ua=navigator.userAgent;let os="Unknown";
@@ -427,23 +404,86 @@ function readBat(ev){
   };r.readAsText(f);
 }
 
+/* ================= KEYBOARD WITH SOUND & DOUBLE PRESS HIGHLIGHT ================= */
 const rows=[['Escape','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Delete'],['Backquote','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Backslash'],['CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight'],['ControlLeft','MetaLeft','AltLeft','Space','AltRight','ControlRight','ArrowLeft','ArrowUp','ArrowDown','ArrowRight']];
 const lbl={Escape:'ESC',Backquote:'`',Minus:'-',Equal:'=',Backspace:'BKSP',Tab:'TAB',BracketLeft:'[',BracketRight:']',Backslash:'\\',CapsLock:'CAPS',Semicolon:';',Quote:"'",Enter:'ENTER',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ControlLeft:'CTRL',MetaLeft:'WIN',AltLeft:'ALT',Space:'SPACE',AltRight:'ALT',ControlRight:'CTRL',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',Delete:'DEL'};
-let aKeys=new Set(),tKeys=new Set(),mRol=0;
+let aKeys=new Set(),keyCounts={},totalPresses=0,mRol=0,audioCtx=null;
+
+function playKeySound(isRepeat){
+  if(!document.getElementById('kbeep').checked)return;
+  try{
+    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    osc.type='triangle';
+    osc.frequency.setValueAtTime(isRepeat?880:580,audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(180,audioCtx.currentTime+0.045);
+    gain.gain.setValueAtTime(0.18,audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.045);
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    osc.start();osc.stop(audioCtx.currentTime+0.05);
+  }catch(e){}
+}
+
+function getKeyLabel(c){return lbl[c]||c.replace('Key','').replace('Digit','')}
 
 function bldKbd(){
   const k=document.getElementById('vkb');k.innerHTML='';
-  rows.forEach(r=>{const d=document.createElement('div');d.className='krow';r.forEach(c=>{const x=document.createElement('div');x.className='key';x.id='k-'+c;if(['Backspace','Tab','CapsLock','Enter','ShiftLeft','ShiftRight'].includes(c))x.classList.add('wide');if(c==='Space')x.classList.add('spc');x.innerText=lbl[c]||c.replace('Key','').replace('Digit','');d.appendChild(x)});k.appendChild(d)});
+  rows.forEach(r=>{
+    const d=document.createElement('div');d.className='krow';
+    r.forEach(c=>{
+      const x=document.createElement('div');x.className='key';x.id='k-'+c;
+      if(['Backspace','Tab','CapsLock','Enter','ShiftLeft','ShiftRight'].includes(c))x.classList.add('wide');
+      if(c==='Space')x.classList.add('spc');
+      x.innerHTML='<span>'+getKeyLabel(c)+'</span>';
+      d.appendChild(x);
+    });
+    k.appendChild(d);
+  });
 }
+
 window.addEventListener('keydown',e=>{
   if(document.getElementById('p-kbd').classList.contains('act')){
-    e.preventDefault();aKeys.add(e.code);tKeys.add(e.code);if(aKeys.size>mRol)mRol=aKeys.size;
-    document.getElementById('lkey').innerText=e.key;document.getElementById('kcnt').innerText=tKeys.size;document.getElementById('krol').innerText=mRol;
-    const el=document.getElementById('k-'+e.code);if(el)el.classList.add('act','ok');
+    e.preventDefault();
+    if(e.repeat)return;
+    aKeys.add(e.code);
+    keyCounts[e.code]=(keyCounts[e.code]||0)+1;
+    totalPresses++;
+    if(aKeys.size>mRol)mRol=aKeys.size;
+
+    const count=keyCounts[e.code];
+    playKeySound(count>=2);
+
+    document.getElementById('lkey').innerText=e.key+' (x'+count+')';
+    document.getElementById('kcnt').innerText=Object.keys(keyCounts).length;
+    document.getElementById('ktot').innerText=totalPresses;
+    document.getElementById('krol').innerText=mRol;
+
+    const el=document.getElementById('k-'+e.code);
+    if(el){
+      el.classList.add('act','ok');
+      if(count>=2){
+        el.classList.add('dbl');
+        el.innerHTML='<span>'+getKeyLabel(e.code)+'</span><small>x'+count+'</small>';
+      }
+    }
   }else if(e.key==='Escape')document.getElementById('scr-ov').style.display='none';
 });
-window.addEventListener('keyup',e=>{aKeys.delete(e.code);const el=document.getElementById('k-'+e.code);if(el)el.classList.remove('act')});
-function rstKbd(){aKeys.clear();tKeys.clear();mRol=0;document.querySelectorAll('.key').forEach(k=>k.classList.remove('ok','act'));document.getElementById('lkey').innerText='None';document.getElementById('kcnt').innerText='0';document.getElementById('krol').innerText='0'}
+
+window.addEventListener('keyup',e=>{
+  aKeys.delete(e.code);
+  const el=document.getElementById('k-'+e.code);
+  if(el)el.classList.remove('act');
+});
+
+function rstKbd(){
+  aKeys.clear();keyCounts={};totalPresses=0;mRol=0;
+  bldKbd();
+  document.getElementById('lkey').innerText='None';
+  document.getElementById('kcnt').innerText='0';
+  document.getElementById('ktot').innerText='0';
+  document.getElementById('krol').innerText='0';
+}
 
 const cols=['#ff0000','#00ff00','#0000ff','#ffffff','#000000','#ffff00','#00ffff','#ff00ff'];let ci=0;
 function dsp(i){ci=i;const o=document.getElementById('scr-ov');o.style.display='flex';o.style.background=cols[ci];if(o.requestFullscreen)o.requestFullscreen().catch(()=>{})}
@@ -506,14 +546,13 @@ async function runNet(){
   const c=navigator.connection;document.getElementById('nspd').innerText=c&&c.downlink?"~"+c.downlink+" Mbps":"Active";
 }
 function openRep(){
-  document.getElementById('rtitle').innerText=cfg.title+" - Diagnostic Certificate";
   document.getElementById('rdate').innerText="Date: "+new Date().toLocaleString()+" | OS: "+document.getElementById('sos').innerText;
   let h='<table class="itbl">';
-  Object.keys(res).forEach(m=>{if(cfg.mods[m]){const s=res[m],cl=s==='PASS'?'#10b981':s==='FAIL'?'#ef4444':'#94a3b8';h+='<tr><td style="text-transform:uppercase">'+m+'</td><td style="text-align:right;color:'+cl+';font-weight:700">'+s+'</td></tr>'}});
+  Object.keys(res).forEach(m=>{const s=res[m],cl=s==='PASS'?'#10b981':s==='FAIL'?'#ef4444':'#94a3b8';h+='<tr><td style="text-transform:uppercase">'+m+'</td><td style="text-align:right;color:'+cl+';font-weight:700">'+s+'</td></tr>'});
   document.getElementById('rbody').innerHTML=h+'</table>';
   document.getElementById('rep-mod').style.display='flex';
 }
-apply();initSys();bldKbd();runNet();
+initSys();bldKbd();runNet();
 </script>
 </body>
 </html>
