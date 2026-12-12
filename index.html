@@ -7,31 +7,34 @@
 <style>
 :root{--bg:#090d16;--card:#131b2e;--panel:#1a243b;--hover:#273554;--pri:#3b82f6;--acc:#06b6d4;--ok:#10b981;--err:#ef4444;--warn:#f59e0b;--txt:#f8fafc;--mut:#94a3b8;--brd:#28354f}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:var(--bg);color:var(--txt);line-height:1.5}
-header{background:var(--card);border-bottom:1px solid var(--brd);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+body{background:var(--bg);color:var(--txt);line-height:1.5;-webkit-font-smoothing:antialiased}
+header{background:var(--card);border-bottom:1px solid var(--brd);padding:13px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{background:linear-gradient(135deg,var(--pri),var(--acc));color:#fff;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem}
-.brand h1{font-size:1.3rem;display:flex;align-items:center;gap:8px}
+.brand h1{font-size:1.28rem;display:flex;align-items:center;gap:8px}
 .badge{background:rgba(6,182,212,.15);color:var(--acc);border:1px solid var(--acc);font-size:.65rem;padding:2px 6px;border-radius:4px}
 .brand span{font-size:.78rem;color:var(--mut);display:block}
-button{background:var(--pri);color:#fff;border:none;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:.85rem;transition:.15s}
-button:hover{opacity:.9}
+button{background:var(--pri);color:#fff;border:none;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:.85rem;transition:transform .12s cubic-bezier(.2,0,0,1),opacity .15s;will-change:transform}
+button:hover{opacity:.92}
+button:active{transform:scale(.96)}
 button.sec{background:var(--hover);border:1px solid var(--brd)}
 button.ok{background:var(--ok)}
 button.err{background:var(--err)}
+button.warn{background:var(--warn);color:#000}
 .wrap{max-width:1360px;margin:18px auto;padding:0 18px}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:18px}
 .sbox{background:var(--card);border:1px solid var(--brd);padding:11px 14px;border-radius:9px;border-left:3px solid var(--pri)}
 .sbox small{color:var(--mut);font-size:.7rem;text-transform:uppercase}
 .sbox div{font-size:.95rem;font-weight:700;margin-top:2px;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--brd)}
-.tbtn{background:var(--card);color:var(--mut);border:1px solid var(--brd);padding:8px 13px;border-radius:8px;display:flex;align-items:center;gap:7px;font-size:.84rem}
+.tbtn{background:var(--card);color:var(--mut);border:1px solid var(--brd);padding:8px 13px;border-radius:8px;display:flex;align-items:center;gap:7px;font-size:.84rem;transition:background .18s,color .18s,border-color .18s}
 .tbtn.act{background:var(--pri);color:#fff;border-color:var(--pri)}
-.dot{width:8px;height:8px;border-radius:50%;background:#475569}
+.dot{width:8px;height:8px;border-radius:50%;background:#475569;transition:background .2s}
 .dot.pass{background:var(--ok)}
 .dot.fail{background:var(--err)}
 .pnl{display:none;background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:22px}
-.pnl.act{display:block}
+.pnl.act{display:block;animation:fadeSlide .18s cubic-bezier(.16,1,.3,1)}
+@keyframes fadeSlide{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 .phdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--brd);flex-wrap:wrap;gap:10px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
@@ -39,31 +42,31 @@ button.err{background:var(--err)}
 .scard{background:var(--bg);border:1px solid var(--brd);padding:16px;border-radius:10px}
 .kb{display:flex;flex-direction:column;gap:6px;background:#060911;padding:15px;border-radius:10px;overflow-x:auto;border:1px solid var(--brd);margin-top:10px}
 .krow{display:flex;gap:6px;justify-content:center}
-.key{background:var(--panel);border:1px solid var(--brd);color:var(--txt);min-width:44px;height:44px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.76rem;font-weight:600;user-select:none;transition:transform .06s,background .1s;position:relative}
+.key{background:var(--panel);border:1px solid var(--brd);color:var(--txt);min-width:44px;height:44px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.76rem;font-weight:600;user-select:none;transition:transform .05s ease-out,background .08s ease-out;will-change:transform}
 .key small{font-size:.6rem;opacity:.85;margin-top:1px}
 .key.ok{background:var(--ok);color:#fff;border-color:#059669}
 .key.dbl{background:var(--acc);color:#041218;border-color:#0891b2;font-weight:700}
-.key.act{background:var(--warn)!important;color:#000!important;transform:scale(.91);box-shadow:0 0 12px rgba(245,158,11,.75);z-index:2}
+.key.act{background:var(--warn)!important;color:#000!important;transform:scale3d(.92,.92,1)}
 .key.wide{min-width:78px}
 .key.spc{min-width:270px}
 #scr-ov{position:fixed;inset:0;z-index:9999;display:none;cursor:pointer;align-items:center;justify-content:center}
 .utrack{width:100%;height:80px;background:#060911;border:1px solid var(--brd);border-radius:8px;position:relative;overflow:hidden;margin-top:10px}
-.ubox{width:55px;height:42px;background:var(--acc);border-radius:8px;position:absolute;top:19px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:.75rem}
+.ubox{width:58px;height:42px;background:var(--acc);border-radius:8px;position:absolute;top:19px;left:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:.75rem;will-change:transform}
 video{width:100%;max-height:280px;background:#000;border-radius:8px;border:1px solid var(--brd);margin-top:10px}
 .mmeter{width:100%;height:20px;background:#060911;border-radius:10px;overflow:hidden;margin-top:10px;border:1px solid var(--brd)}
-.mfill{height:100%;width:0%;background:linear-gradient(90deg,#10b981,#f59e0b,#ef4444)}
+.mfill{height:100%;width:100%;background:linear-gradient(90deg,#10b981,#f59e0b,#ef4444);transform:scaleX(0);transform-origin:left;will-change:transform}
 .mpad{height:190px;background:#060911;border:2px dashed var(--brd);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;margin-top:14px}
 .pill{background:var(--bg);padding:7px 13px;border-radius:8px;border:1px solid var(--brd);font-size:.84rem;display:inline-block;margin:3px}
 #gpuc{width:100%;height:170px;background:#000;border-radius:8px;margin-top:10px}
 .pbar{width:100%;height:10px;background:#060911;border-radius:5px;overflow:hidden;margin-top:10px}
-.pfill{height:100%;width:0%;background:var(--pri)}
-.cbox{background:#060911;padding:12px;border-radius:8px;font-family:monospace;font-size:.82rem;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;border:1px solid var(--brd);overflow-x:auto;color:#a5f3fc}
-.rcard{margin-top:14px;padding:16px;background:var(--bg);border-radius:8px;border-left:4px solid var(--ok);display:none}
+.pfill{height:100%;width:0%;background:var(--pri);transition:width .25s ease}
+.cbox{background:#060911;padding:14px 18px;border-radius:8px;font-family:monospace;font-size:1.05rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;border:1px solid var(--brd);color:#a5f3fc}
+.rcard{margin-top:14px;padding:16px;background:var(--bg);border-radius:8px;border-left:4px solid var(--ok);display:none;animation:fadeSlide .18s ease}
 .itbl{width:100%;border-collapse:collapse;margin-top:8px}
 .itbl td{padding:7px 9px;border-bottom:1px solid var(--brd);font-size:.88rem}
 .itbl td:first-child{color:var(--mut);width:42%}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;align-items:center;justify-content:center;padding:18px}
-.mcont{background:var(--card);border:1px solid var(--brd);border-radius:12px;max-width:650px;width:100%;padding:22px;max-height:90vh;overflow-y:auto}
+.mcont{background:var(--card);border:1px solid var(--brd);border-radius:12px;max-width:650px;width:100%;padding:22px;max-height:90vh;overflow-y:auto;animation:fadeSlide .18s ease}
 .fg{margin-bottom:11px}
 .fg label{display:block;margin-bottom:4px;color:var(--mut);font-size:.84rem}
 .fg input{width:100%;padding:8px 11px;background:var(--bg);border:1px solid var(--brd);border-radius:6px;color:#fff}
@@ -109,14 +112,22 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 
   <div id="p-win" class="pnl act">
     <div class="phdr">
-      <div><h2>Windows Edition, Activation Status &amp; Expiry Check</h2><p style="color:var(--mut);font-size:.85rem">Run this short command in Windows <b>CMD</b> (wait 5 seconds), then upload <b>falcon-win.txt</b> from Desktop.</p></div>
+      <div><h2>Windows Activation &amp; Expiry Check</h2><p style="color:var(--mut);font-size:.85rem">Copy this command, press <b>Win + R</b> (or open CMD), paste it and press <b>Enter</b> to see Windows expiry popup.</p></div>
       <div style="display:flex;gap:8px"><button class="ok" onclick="mark('win','PASS')">Pass</button><button class="err" onclick="mark('win','FAIL')">Fail</button></div>
     </div>
     <div class="cbox">
-      <span id="cmd1">cscript //nologo %windir%\system32\slmgr.vbs /dli &gt; "%USERPROFILE%\Desktop\falcon-win.txt" &amp;&amp; cscript //nologo %windir%\system32\slmgr.vbs /xpr &gt;&gt; "%USERPROFILE%\Desktop\falcon-win.txt" &amp;&amp; systeminfo | findstr /B /C:"OS Name" /C:"OS Version" &gt;&gt; "%USERPROFILE%\Desktop\falcon-win.txt"</span>
-      <button class="sec" onclick="cp('cmd1')">Copy</button>
+      <span id="cmd1">slmgr /xpr</span>
+      <button class="sec" onclick="cp('cmd1')">Copy Command</button>
     </div>
-    <input type="file" accept=".txt" onchange="readWin(event)" style="background:var(--bg);padding:9px;border-radius:6px;border:1px solid var(--brd);color:#fff;margin-top:8px">
+
+    <div style="margin-top:16px">
+      <p style="font-size:.86rem;color:var(--mut);margin-bottom:8px">Select the result shown in the Windows popup to record on your certificate:</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="ok" onclick="setWinStatus('Permanently Activated (Never Expires)', 'PASS')">Permanently Activated</button>
+        <button class="warn" onclick="setWinStatus('Volume Activation (Expires Soon)', 'PASS')">Expires Soon (KMS)</button>
+        <button class="err" onclick="setWinStatus('Not Activated / Expired', 'FAIL')">Not Activated</button>
+      </div>
+    </div>
     <div class="rcard" id="res-win"></div>
   </div>
 
@@ -125,7 +136,7 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
       <div><h2>Battery Health &amp; SSD SMART Status</h2><p style="color:var(--mut);font-size:.85rem">Run command in CMD and upload <b>battery-report.html</b> from Desktop.</p></div>
       <div style="display:flex;gap:8px"><button class="ok" onclick="mark('bat','PASS')">Pass</button><button class="err" onclick="mark('bat','FAIL')">Fail</button></div>
     </div>
-    <div class="cbox">
+    <div class="cbox" style="font-size:.84rem;font-weight:400">
       <span id="cmd2">powercfg /batteryreport /output "%USERPROFILE%\Desktop\battery-report.html" &amp;&amp; wmic diskdrive get model,status</span>
       <button class="sec" onclick="cp('cmd2')">Copy</button>
     </div>
@@ -174,20 +185,21 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 
   <div id="p-cam" class="pnl">
     <div class="phdr">
-      <div><h2>Webcam &amp; Microphone Test</h2></div>
+      <div><h2>Webcam &amp; Live Microphone Audio Test</h2><p style="color:var(--mut);font-size:.85rem">Speak into the mic—you will hear your live voice through the speakers.</p></div>
       <div style="display:flex;gap:8px"><button class="ok" onclick="mark('cam','PASS')">Pass</button><button class="err" onclick="mark('cam','FAIL')">Fail</button></div>
     </div>
     <div class="g2">
       <div class="scard">
-        <button onclick="startCam()">Start Camera &amp; Mic</button>
+        <button onclick="startCam()">Start Camera &amp; Live Mic</button>
         <button class="sec" onclick="stopCam()">Stop</button>
         <p id="cinfo" style="margin-top:8px;font-size:.84rem;color:#38bdf8">Inactive</p>
         <video id="vid" autoplay playsinline muted></video>
       </div>
       <div class="scard">
-        <h3>Microphone Level</h3>
+        <h3>Live Microphone Level &amp; Voice Playback</h3>
+        <label class="pill" style="margin-top:8px;cursor:pointer"><input type="checkbox" id="mic-hear" checked onchange="toggleMicHear()"> Live Voice Playback (Hear Yourself)</label>
         <div class="mmeter"><div class="mfill" id="mbar"></div></div>
-        <p id="mstat" style="margin-top:10px;font-size:.88rem">Waiting...</p>
+        <p id="mstat" style="margin-top:10px;font-size:.88rem;color:var(--ok)">Waiting...</p>
       </div>
     </div>
   </div>
@@ -299,7 +311,17 @@ function mark(m,s){
   res[m]=s;const d=document.getElementById('d-'+m);
   d.classList.remove('pass','fail');d.classList.add(s==='PASS'?'pass':'fail');
 }
-function cp(i){navigator.clipboard.writeText(document.getElementById(i).innerText);alert("Copied! Paste in CMD and press Enter.")}
+function cp(i){navigator.clipboard.writeText(document.getElementById(i).innerText);alert("Copied! Press Win+R or open CMD, paste and press Enter.")}
+
+function setWinStatus(label, st){
+  mark('win', st);
+  const os = document.getElementById('sos').innerText;
+  document.getElementById('rwin').value = os + ' - ' + label;
+  const box = document.getElementById('res-win');
+  box.style.display = 'block';
+  box.style.borderLeftColor = st === 'PASS' ? 'var(--ok)' : 'var(--err)';
+  box.innerHTML = '<table class="itbl"><tr><td>Detected OS</td><td>'+os+'</td></tr><tr><td>Activation Status</td><td style="color:'+(st==='PASS'?'var(--ok)':'var(--err)')+';font-size:1.05rem">'+label+'</td></tr></table>';
+}
 
 async function initSys(){
   const ua=navigator.userAgent;let os="Unknown";
@@ -316,32 +338,31 @@ async function initSys(){
     const c=document.createElement('canvas'),g=c.getContext('webgl'),d=g.getExtension('WEBGL_debug_renderer_info');
     document.getElementById('sgpu').innerText=(d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):"Standard").replace(/ANGLE \(|, Direct3D.*|\)/g,'');
   }catch(e){document.getElementById('sgpu').innerText="Integrated"}
+
   let f=0,st=performance.now();
-  function hz(n){f++;if(n-st>=1000){document.getElementById('sres').innerText=screen.width+"x"+screen.height+" @ "+f+"Hz";document.getElementById('lhz').innerText=f+" Hz";document.getElementById('ubox').innerText=f+" Hz";f=0;st=n}requestAnimationFrame(hz)}
-  requestAnimationFrame(hz);
-  let ux=0;function ufo(){const tr=document.querySelector('.utrack');if(tr){ux=(ux+5)%(tr.clientWidth||500);document.getElementById('ubox').style.left=ux+'px'}requestAnimationFrame(ufo)}
-  requestAnimationFrame(ufo);
+  const ubox=document.getElementById('ubox'),utrack=document.querySelector('.utrack');
+  let ux=0,lastFrame=st;
+
+  function animLoop(now){
+    f++;
+    if(now-st>=1000){
+      document.getElementById('sres').innerText=screen.width+"x"+screen.height+" @ "+f+"Hz";
+      document.getElementById('lhz').innerText=f+" Hz";
+      ubox.innerText=f+" Hz";
+      f=0;st=now;
+    }
+    const dt=(now-lastFrame)/16.66;
+    lastFrame=now;
+    if(utrack && document.getElementById('p-dsp').classList.contains('act')){
+      const maxW=(utrack.clientWidth||500)-58;
+      ux=(ux + 5*dt) % (maxW > 0 ? maxW : 400);
+      ubox.style.transform='translate3d('+ux+'px,0,0)';
+    }
+    requestAnimationFrame(animLoop);
+  }
+  requestAnimationFrame(animLoop);
+
   if('getBattery' in navigator){navigator.getBattery().then(b=>{const u=()=>{document.getElementById('sbat').innerText=Math.round(b.level*100)+"% ("+(b.charging?"Charging":"Battery")+")"};u();b.onlevelchange=u;b.onchargingchange=u})}
-}
-
-function readWin(ev){
-  const f=ev.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=e=>{
-    const txt=e.target.result;
-    const osName=(txt.match(/OS Name:\s*(.+)/i)||[])[1]||"Windows";
-    const osVer=(txt.match(/OS Version:\s*(.+)/i)||[])[1]||"";
-    const licStatus=(txt.match(/License Status:\s*(.+)/i)||[])[1]||"Unknown";
-    const pKey=(txt.match(/Partial Product Key:\s*(.+)/i)||[])[1]||"N/A";
-    const expLine=txt.split(/\r?\n/).find(l=>l.toLowerCase().includes('permanently activated')||l.toLowerCase().includes('expire')||l.toLowerCase().includes('notification'))||"Check status above";
-
-    const isAct=licStatus.toLowerCase().includes('licensed');
-    const box=document.getElementById('res-win');box.style.display='block';
-    document.getElementById('sos').innerText=osName.trim();
-    document.getElementById('rwin').value=osName.trim()+' ('+licStatus.trim()+')';
-
-    box.innerHTML='<table class="itbl"><tr><td>Windows Edition</td><td>'+osName.trim()+'</td></tr><tr><td>OS Build Version</td><td>'+osVer.trim()+'</td></tr><tr><td>Activation Status</td><td style="color:'+(isAct?'var(--ok)':'var(--err)')+';font-size:1.05rem">'+licStatus.trim()+'</td></tr><tr><td>Expiration / Validity</td><td style="color:var(--warn)">'+expLine.trim()+'</td></tr><tr><td>Product Key (Last 5)</td><td>XXXXX-XXXXX-XXXXX-XXXXX-'+pKey.trim()+'</td></tr></table>';
-  };r.readAsText(f);
 }
 
 function readBat(ev){
@@ -374,11 +395,11 @@ function playKeySound(isRepeat){
     const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
     osc.type='triangle';
     osc.frequency.setValueAtTime(isRepeat?880:580,audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(180,audioCtx.currentTime+0.045);
+    osc.frequency.exponentialRampToValueAtTime(180,audioCtx.currentTime+0.04);
     gain.gain.setValueAtTime(0.18,audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.045);
+    gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.04);
     osc.connect(gain);gain.connect(audioCtx.destination);
-    osc.start();osc.stop(audioCtx.currentTime+0.05);
+    osc.start();osc.stop(audioCtx.currentTime+0.045);
   }catch(e){}
 }
 
@@ -447,20 +468,55 @@ function dsp(i){ci=i;const o=document.getElementById('scr-ov');o.style.display='
 function nxtDsp(){ci=(ci+1)%cols.length;document.getElementById('scr-ov').style.background=cols[ci]}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('scr-ov').style.display='none'});
 
-let ms=null,ma=null;
+let ms=null,ma=null,micCtx=null,micGain=null;
 async function startCam(){
   try{
-    ms=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    ms=await navigator.mediaDevices.getUserMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const v=document.getElementById('vid');v.srcObject=ms;
     v.onloadedmetadata=()=>{document.getElementById('cinfo').innerText="Resolution: "+v.videoWidth+"x"+v.videoHeight};
-    const ac=new(window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(ms),an=ac.createAnalyser();
-    an.fftSize=256;src.connect(an);const da=new Uint8Array(an.frequencyBinCount);
-    document.getElementById('mstat').innerText="Listening...";
-    function up(){an.getByteFrequencyData(da);let avg=da.reduce((a,b)=>a+b,0)/da.length;document.getElementById('mbar').style.width=Math.min(100,avg*2.5)+'%';ma=requestAnimationFrame(up)}
+
+    micCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const src=micCtx.createMediaStreamSource(ms);
+    const an=micCtx.createAnalyser();
+    an.fftSize=128;
+
+    micGain=micCtx.createGain();
+    micGain.gain.value=document.getElementById('mic-hear').checked?1.0:0.0;
+
+    src.connect(an);
+    src.connect(micGain);
+    micGain.connect(micCtx.destination);
+
+    const da=new Uint8Array(an.frequencyBinCount);
+    const mbar=document.getElementById('mbar');
+    document.getElementById('mstat').innerText="Live Mic Active! Speak to hear your voice.";
+
+    function up(){
+      if(!ms)return;
+      an.getByteFrequencyData(da);
+      let avg=da.reduce((a,b)=>a+b,0)/da.length;
+      const scale=Math.min(1,avg/45);
+      mbar.style.transform='scaleX('+scale+')';
+      ma=requestAnimationFrame(up);
+    }
     up();
-  }catch(e){alert("Error: "+e.message)}
+  }catch(e){alert("Camera/Mic Error: "+e.message)}
 }
-function stopCam(){if(ms){ms.getTracks().forEach(t=>t.stop());document.getElementById('vid').srcObject=null;cancelAnimationFrame(ma);document.getElementById('mbar').style.width='0%'}}
+function toggleMicHear(){
+  if(micGain)micGain.gain.value=document.getElementById('mic-hear').checked?1.0:0.0;
+}
+function stopCam(){
+  if(ms){
+    ms.getTracks().forEach(t=>t.stop());
+    ms=null;
+    document.getElementById('vid').srcObject=null;
+    cancelAnimationFrame(ma);
+    if(micCtx){micCtx.close();micCtx=null;micGain=null;}
+    document.getElementById('mbar').style.transform='scaleX(0)';
+    document.getElementById('mstat').innerText="Stopped.";
+    document.getElementById('cinfo').innerText="Inactive";
+  }
+}
 
 function tone(p,f){
   const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),pan=c.createStereoPanner(),g=c.createGain();
@@ -486,7 +542,7 @@ function togCpu(){
 let gr=false,ga=null;
 function togGpu(){
   const b=document.getElementById('gbtn'),c=document.getElementById('gpuc'),x=c.getContext('2d');
-  if(!gr){gr=true;b.innerText="Stop GPU";b.classList.add('err');let lt=performance.now(),fr=0;function lp(n){if(!gr)return;fr++;if(n-lt>=1000){document.getElementById('fps').innerText="FPS: "+fr;fr=0;lt=n}for(let i=0;i<400;i++){x.fillStyle="hsl("+((n+i)%360)+",85%,50%)";x.beginPath();x.arc(Math.random()*c.width,Math.random()*c.height,14,0,6.28);x.fill()}ga=requestAnimationFrame(lp)}ga=requestAnimationFrame(lp)}
+  if(!gr){gr=true;b.innerText="Stop GPU";b.classList.add('err');let lt=performance.now(),fr=0;function lp(n){if(!gr)return;fr++;if(n-lt>=1000){document.getElementById('fps').innerText="FPS: "+fr;fr=0;lt=n}for(let i=0;i<300;i++){x.fillStyle="hsl("+((n+i)%360)+",85%,50%)";x.beginPath();x.arc(Math.random()*c.width,Math.random()*c.height,14,0,6.28);x.fill()}ga=requestAnimationFrame(lp)}ga=requestAnimationFrame(lp)}
   else{gr=false;cancelAnimationFrame(ga);b.innerText="Start GPU Stress";b.classList.remove('err');document.getElementById('fps').innerText="FPS: 0"}
 }
 async function runDisk(){
