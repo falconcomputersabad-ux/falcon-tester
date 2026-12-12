@@ -21,11 +21,13 @@ button.sec{background:var(--hover);border:1px solid var(--brd)}
 button.ok{background:var(--ok)}
 button.err{background:var(--err)}
 button.warn{background:var(--warn);color:#000}
-.wrap{max-width:1360px;margin:18px auto;padding:0 18px}
+.wrap{max-width:1380px;margin:18px auto;padding:0 18px}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:18px}
-.sbox{background:var(--card);border:1px solid var(--brd);padding:11px 14px;border-radius:9px;border-left:3px solid var(--pri)}
-.sbox small{color:var(--mut);font-size:.7rem;text-transform:uppercase}
-.sbox div{font-size:.95rem;font-weight:700;margin-top:2px;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbox{background:var(--card);border:1px solid var(--brd);padding:11px 14px;border-radius:9px;border-left:3px solid var(--pri);display:flex;flex-direction:column;justify-content:center}
+.sbox.gpu-box{grid-column:span 2}
+@media(max-width:700px){.sbox.gpu-box{grid-column:span 1}}
+.sbox small{color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.4px}
+.sbox div{font-size:.93rem;font-weight:700;margin-top:3px;color:#38bdf8;word-break:break-word;line-height:1.3}
 .tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--brd)}
 .tbtn{background:var(--card);color:var(--mut);border:1px solid var(--brd);padding:8px 13px;border-radius:8px;display:flex;align-items:center;gap:7px;font-size:.84rem;transition:background .18s,color .18s,border-color .18s}
 .tbtn.act{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -65,6 +67,7 @@ video{width:100%;max-height:280px;background:#000;border-radius:8px;border:1px s
 .itbl{width:100%;border-collapse:collapse;margin-top:8px}
 .itbl td{padding:7px 9px;border-bottom:1px solid var(--brd);font-size:.88rem}
 .itbl td:first-child{color:var(--mut);width:42%}
+.port-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--brd);border-radius:8px;margin-top:8px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;align-items:center;justify-content:center;padding:18px}
 .mcont{background:var(--card);border:1px solid var(--brd);border-radius:12px;max-width:650px;width:100%;padding:22px;max-height:90vh;overflow-y:auto;animation:fadeSlide .18s ease}
 .fg{margin-bottom:11px}
@@ -92,9 +95,8 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
   <div class="strip">
     <div class="sbox"><small>OS Version</small><div id="sos">Detecting...</div></div>
     <div class="sbox"><small>CPU Threads</small><div id="scpu">Detecting...</div></div>
-    <div class="sbox"><small>Memory</small><div id="sram">Detecting...</div></div>
     <div class="sbox"><small>Display &amp; Hz</small><div id="sres">Detecting...</div></div>
-    <div class="sbox"><small>Graphics</small><div id="sgpu">Detecting...</div></div>
+    <div class="sbox gpu-box"><small>Graphics Card (GPU)</small><div id="sgpu">Detecting...</div></div>
     <div class="sbox"><small>Live Battery</small><div id="sbat">Checking...</div></div>
   </div>
 
@@ -106,6 +108,7 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
     <button class="tbtn" data-tab="cam" onclick="tab('cam')"><span class="dot" id="d-cam"></span>Webcam &amp; Mic</button>
     <button class="tbtn" data-tab="aud" onclick="tab('aud')"><span class="dot" id="d-aud"></span>Speakers</button>
     <button class="tbtn" data-tab="mou" onclick="tab('mou')"><span class="dot" id="d-mou"></span>Touchpad</button>
+    <button class="tbtn" data-tab="ports" onclick="tab('ports')"><span class="dot" id="d-ports"></span>Bluetooth &amp; Ports</button>
     <button class="tbtn" data-tab="str" onclick="tab('str')"><span class="dot" id="d-str"></span>Stress &amp; Disk</button>
     <button class="tbtn" data-tab="net" onclick="tab('net')"><span class="dot" id="d-net"></span>Wi-Fi &amp; Ping</button>
   </div>
@@ -238,6 +241,46 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
     <div class="mpad" id="marea" oncontextmenu="return false"><h3>Click &amp; Scroll Inside This Pad</h3></div>
   </div>
 
+  <div id="p-ports" class="pnl">
+    <div class="phdr">
+      <div><h2>Bluetooth &amp; Physical Ports (USB / Type-C / HDMI / Audio / Power)</h2><p style="color:var(--mut);font-size:.85rem">Scan nearby Bluetooth devices and verify USB, HDMI, Audio Jack &amp; Charging ports.</p></div>
+      <div style="display:flex;gap:8px"><button class="ok" onclick="mark('ports','PASS')">Pass</button><button class="err" onclick="mark('ports','FAIL')">Fail</button></div>
+    </div>
+    <div class="g2">
+      <div class="scard">
+        <h3>1. Bluetooth Radio &amp; Device Scanner</h3>
+        <p style="font-size:.83rem;color:var(--mut);margin:6px 0 12px">Turn ON Bluetooth on your laptop &amp; nearby phone/earbuds, then click Scan.</p>
+        <button onclick="scanBluetooth()">Scan Bluetooth Devices</button>
+        <div id="bt-status" style="margin-top:12px;font-size:.88rem;color:#38bdf8">Ready to scan Bluetooth</div>
+      </div>
+
+      <div class="scard">
+        <h3>2. Physical Ports Live Detector</h3>
+        <p style="font-size:.83rem;color:var(--mut);margin-bottom:8px">Plug devices into each port to test connectivity:</p>
+        
+        <div class="port-row">
+          <div><b>USB / Type-C Ports</b><small style="display:block;color:var(--mut)" id="usb-info">Plug USB mouse/pendrive or click Scan USB</small></div>
+          <button class="sec" onclick="scanUSB()">Scan USB</button>
+        </div>
+
+        <div class="port-row">
+          <div><b>HDMI / External Display Port</b><small style="display:block;color:var(--mut)" id="hdmi-info">Checking external monitor...</small></div>
+          <button class="sec" onclick="checkHDMI()">Recheck</button>
+        </div>
+
+        <div class="port-row">
+          <div><b>3.5mm Headphone / Audio Jack</b><small style="display:block;color:var(--mut)" id="jack-info">Checking audio outputs...</small></div>
+          <button class="sec" onclick="checkAudioJack()">Check Jack</button>
+        </div>
+
+        <div class="port-row">
+          <div><b>DC / Type-C Charging Port</b><small style="display:block;color:var(--mut)" id="pwr-info">Checking power adapter...</small></div>
+          <span id="pwr-badge" style="font-weight:700;color:var(--ok)">--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="p-str" class="pnl">
     <div class="phdr">
       <div><h2>CPU, GPU Stress &amp; Storage Speed Benchmark</h2></div>
@@ -293,8 +336,9 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
     </div>
     <div class="g2">
       <div class="fg"><label>Windows &amp; Activation</label><input id="rwin" placeholder="Windows Edition"></div>
-      <div class="fg"><label>Technician Notes</label><input id="rnote" placeholder="Remarks"></div>
+      <div class="fg"><label>Graphics (GPU)</label><input id="rgpu" readonly></div>
     </div>
+    <div class="fg"><label>Technician Notes</label><input id="rnote" placeholder="Remarks"></div>
     <div id="rbody" style="margin-top:10px"></div>
     <div style="margin-top:16px" class="noprint"><button onclick="window.print()">Print / Save PDF</button></div>
   </div>
@@ -303,13 +347,14 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 <footer>Falcon Tester Pro • Complete Hardware Diagnostic Suite</footer>
 
 <script>
-const res={win:'PENDING',bat:'PENDING',kbd:'PENDING',dsp:'PENDING',cam:'PENDING',aud:'PENDING',mou:'PENDING',str:'PENDING',net:'PENDING'};
+const res={win:'PENDING',bat:'PENDING',kbd:'PENDING',dsp:'PENDING',cam:'PENDING',aud:'PENDING',mou:'PENDING',ports:'PENDING',str:'PENDING',net:'PENDING'};
 function cls(i){document.getElementById(i).style.display='none'}
 function tab(id){
   document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('act'));
   document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('act'));
   document.querySelector('.tbtn[data-tab="'+id+'"]').classList.add('act');
   document.getElementById('p-'+id).classList.add('act');
+  if(id==='ports'){checkHDMI();checkAudioJack();}
 }
 function mark(m,s){
   res[m]=s;const d=document.getElementById('d-'+m);
@@ -337,11 +382,20 @@ async function initSys(){
   }else if(ua.includes("Mac"))os="macOS";else if(ua.includes("Linux"))os="Linux";
   document.getElementById('sos').innerText=os;
   document.getElementById('scpu').innerText=(navigator.hardwareConcurrency||"N/A")+" Threads";
-  document.getElementById('sram').innerText=navigator.deviceMemory?"~"+navigator.deviceMemory+" GB":"Protected";
+
+  // Full Clean GPU Name Extraction
   try{
-    const c=document.createElement('canvas'),g=c.getContext('webgl'),d=g.getExtension('WEBGL_debug_renderer_info');
-    document.getElementById('sgpu').innerText=(d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):"Standard").replace(/ANGLE \(|, Direct3D.*|\)/g,'');
-  }catch(e){document.getElementById('sgpu').innerText="Integrated"}
+    const c=document.createElement('canvas');
+    const g=c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl');
+    const d=g ? g.getExtension('WEBGL_debug_renderer_info') : null;
+    let rawGpu = d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : "Standard Integrated Graphics";
+    // Clean ANGLE wrapper while keeping full GPU chip name
+    let cleanGpu = rawGpu.replace(/^ANGLE \([^,]+,\s*/i, '').replace(/\s*\(0x[0-9A-Fa-f]+\).*$/i, '').replace(/\s*Direct3D.*$/i, '').replace(/\)$/,'').trim();
+    document.getElementById('sgpu').innerText = cleanGpu || rawGpu;
+    document.getElementById('rgpu').value = cleanGpu || rawGpu;
+  }catch(e){
+    document.getElementById('sgpu').innerText="Integrated Graphics";
+  }
 
   let f=0,st=performance.now();
   const ubox=document.getElementById('ubox'),utrack=document.querySelector('.utrack');
@@ -366,8 +420,78 @@ async function initSys(){
   }
   requestAnimationFrame(animLoop);
 
-  if('getBattery' in navigator){navigator.getBattery().then(b=>{const u=()=>{document.getElementById('sbat').innerText=Math.round(b.level*100)+"% ("+(b.charging?"Charging":"Battery")+")"};u();b.onlevelchange=u;b.onchargingchange=u})}
+  if('getBattery' in navigator){
+    navigator.getBattery().then(b=>{
+      const u=()=>{
+        const pct=Math.round(b.level*100);
+        const state=b.charging?"Charging":"Battery";
+        document.getElementById('sbat').innerText=pct+"% ("+state+")";
+        document.getElementById('pwr-info').innerText=b.charging?"AC Charger Connected & Charging":"Running on Battery Power";
+        document.getElementById('pwr-badge').innerText=b.charging?"CHARGING OK":"ON BATTERY";
+        document.getElementById('pwr-badge').style.color=b.charging?"var(--ok)":"var(--warn)";
+      };
+      u();b.onlevelchange=u;b.onchargingchange=u;
+    });
+  }
 }
+
+/* ================= BLUETOOTH & PORTS TESTING ================= */
+async function scanBluetooth(){
+  const st = document.getElementById('bt-status');
+  if(!navigator.bluetooth){
+    st.innerHTML = '<span style="color:var(--err)">Web Bluetooth not supported in this browser. Use Chrome or Edge.</span>';
+    return;
+  }
+  try{
+    st.innerHTML = 'Opening Bluetooth device scanner... Select any device in popup.';
+    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+    st.innerHTML = '<span style="color:var(--ok);font-weight:700">Bluetooth Working!</span> Found Device: <b>' + (device.name || 'Unnamed BT Device') + '</b> (ID: ' + device.id.slice(0,10) + '...)';
+  }catch(e){
+    if(e.name === 'NotFoundError'){
+      st.innerHTML = '<span style="color:var(--warn)">Scan cancelled or no Bluetooth device selected. (Bluetooth Radio is Active)</span>';
+    }else{
+      st.innerHTML = '<span style="color:var(--err)">Bluetooth Error: ' + e.message + ' (Check if Bluetooth is turned ON in Windows)</span>';
+    }
+  }
+}
+
+async function scanUSB(){
+  const info = document.getElementById('usb-info');
+  if(!navigator.usb){
+    info.innerText = "Plug a USB Mouse/Keyboard & test in Keyboard/Touchpad tab.";
+    return;
+  }
+  try{
+    const dev = await navigator.usb.requestDevice({ filters: [] });
+    info.innerHTML = '<span style="color:var(--ok)">Detected: ' + (dev.productName || 'USB Device') + ' (' + (dev.manufacturerName || 'OK') + ')</span>';
+  }catch(e){
+    info.innerText = "No USB device chosen. Plug a mouse/pendrive into each port to verify.";
+  }
+}
+
+function checkHDMI(){
+  const info = document.getElementById('hdmi-info');
+  const isExt = window.screen.isExtended;
+  if(isExt){
+    info.innerHTML = '<span style="color:var(--ok)">External Monitor / HDMI Connected!</span>';
+  }else{
+    info.innerText = "Single Display Active (Connect HDMI/Type-C display & click Recheck)";
+  }
+}
+
+async function checkAudioJack(){
+  const info = document.getElementById('jack-info');
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const outs = devs.filter(d => d.kind === 'audiooutput');
+    const names = outs.map(o => o.label || 'Audio Output').join(', ');
+    info.innerHTML = '<span style="color:#38bdf8">' + outs.length + ' Output(s): ' + (names || 'Default Speakers') + '</span>';
+  }catch(e){
+    info.innerText = "Plug earphones & test in Speakers tab.";
+  }
+}
+if(navigator.mediaDevices) navigator.mediaDevices.ondevicechange = checkAudioJack;
 
 function readBat(ev){
   const f=ev.target.files[0];if(!f)return;
@@ -472,15 +596,9 @@ function dsp(i){ci=i;const o=document.getElementById('scr-ov');o.style.display='
 function nxtDsp(){ci=(ci+1)%cols.length;document.getElementById('scr-ov').style.background=cols[ci]}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('scr-ov').style.display='none'});
 
-/* ================= INDEPENDENT WEBCAM & LIVE MIC PLAYBACK ================= */
 let camStream=null,micStream=null,ma=null,micCtx=null;
-
 async function startCam(){
   try{
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      alert("Browser blocked camera (HTTPS required).");
-      return;
-    }
     camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
     const v = document.getElementById('vid');
     v.srcObject = camStream;
@@ -490,7 +608,7 @@ async function startCam(){
     };
   }catch(e){
     document.getElementById('cinfo').innerText = "Camera Error: " + e.message;
-    alert("Camera Error: " + e.message + "\n\nCheck: 1) Windows Camera Privacy Settings ON\n2) Browser site permission allowed\n3) No other app (Zoom/Meet) using camera.");
+    alert("Camera Error: " + e.message);
   }
 }
 
@@ -500,14 +618,11 @@ async function startMic(){
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       video: false
     });
-
-    // Direct HTML5 Audio element for zero-latency reliable live voice playback
     const player = document.getElementById('mic-player');
     player.srcObject = micStream;
     player.muted = !document.getElementById('mic-hear').checked;
     await player.play();
 
-    // Visualizer bar
     micCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(micCtx.state === 'suspended') await micCtx.resume();
     const src = micCtx.createMediaStreamSource(micStream);
@@ -535,8 +650,7 @@ async function startMic(){
 }
 
 function toggleMicHear(){
-  const player = document.getElementById('mic-player');
-  player.muted = !document.getElementById('mic-hear').checked;
+  document.getElementById('mic-player').muted = !document.getElementById('mic-hear').checked;
 }
 
 function stopAllMedia(){
