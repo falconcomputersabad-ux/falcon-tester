@@ -57,7 +57,7 @@ video{width:100%;max-height:280px;background:#000;border-radius:8px;border:1px s
 #gpuc{width:100%;height:170px;background:#000;border-radius:8px;margin-top:10px}
 .pbar{width:100%;height:10px;background:#060911;border-radius:5px;overflow:hidden;margin-top:10px}
 .pfill{height:100%;width:0%;background:var(--pri)}
-.cbox{background:#060911;padding:12px;border-radius:8px;font-family:monospace;font-size:.8rem;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;border:1px solid var(--brd);overflow-x:auto;color:#a5f3fc}
+.cbox{background:#060911;padding:12px;border-radius:8px;font-family:monospace;font-size:.82rem;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;border:1px solid var(--brd);overflow-x:auto;color:#a5f3fc}
 .rcard{margin-top:14px;padding:16px;background:var(--bg);border-radius:8px;border-left:4px solid var(--ok);display:none}
 .itbl{width:100%;border-collapse:collapse;margin-top:8px}
 .itbl td{padding:7px 9px;border-bottom:1px solid var(--brd);font-size:.88rem}
@@ -96,7 +96,7 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
   </div>
 
   <div class="tabs">
-    <button class="tbtn act" data-tab="win" onclick="tab('win')"><span class="dot" id="d-win"></span>Windows &amp; BIOS</button>
+    <button class="tbtn act" data-tab="win" onclick="tab('win')"><span class="dot" id="d-win"></span>Windows Activation</button>
     <button class="tbtn" data-tab="bat" onclick="tab('bat')"><span class="dot" id="d-bat"></span>Battery &amp; SSD</button>
     <button class="tbtn" data-tab="kbd" onclick="tab('kbd')"><span class="dot" id="d-kbd"></span>Keyboard</button>
     <button class="tbtn" data-tab="dsp" onclick="tab('dsp')"><span class="dot" id="d-dsp"></span>Display &amp; Hz</button>
@@ -109,14 +109,14 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 
   <div id="p-win" class="pnl act">
     <div class="phdr">
-      <div><h2>Windows Edition, Activation, Expiry &amp; System Info</h2><p style="color:var(--mut);font-size:.85rem">Click <b>Copy Command</b>, paste into Windows <b>CMD</b> or <b>PowerShell</b>, press Enter, then upload <b>falcon-sysinfo.txt</b> from Desktop.</p></div>
+      <div><h2>Windows Edition, Activation Status &amp; Expiry Check</h2><p style="color:var(--mut);font-size:.85rem">Run this short command in Windows <b>CMD</b> (wait 5 seconds), then upload <b>falcon-win.txt</b> from Desktop.</p></div>
       <div style="display:flex;gap:8px"><button class="ok" onclick="mark('win','PASS')">Pass</button><button class="err" onclick="mark('win','FAIL')">Fail</button></div>
     </div>
     <div class="cbox">
-      <span id="cmd1">Generating command...</span>
-      <button class="sec" onclick="copyWinCmd()">Copy Command</button>
+      <span id="cmd1">cscript //nologo %windir%\system32\slmgr.vbs /dli &gt; "%USERPROFILE%\Desktop\falcon-win.txt" &amp;&amp; cscript //nologo %windir%\system32\slmgr.vbs /xpr &gt;&gt; "%USERPROFILE%\Desktop\falcon-win.txt" &amp;&amp; systeminfo | findstr /B /C:"OS Name" /C:"OS Version" &gt;&gt; "%USERPROFILE%\Desktop\falcon-win.txt"</span>
+      <button class="sec" onclick="cp('cmd1')">Copy</button>
     </div>
-    <input type="file" accept=".txt" onchange="readSys(event)" style="background:var(--bg);padding:9px;border-radius:6px;border:1px solid var(--brd);color:#fff;margin-top:8px">
+    <input type="file" accept=".txt" onchange="readWin(event)" style="background:var(--bg);padding:9px;border-radius:6px;border:1px solid var(--brd);color:#fff;margin-top:8px">
     <div class="rcard" id="res-win"></div>
   </div>
 
@@ -287,53 +287,6 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 <footer>Falcon Tester Pro • Complete Hardware Diagnostic Suite</footer>
 
 <script>
-const psScript = `$os=Get-CimInstance Win32_OperatingSystem
-$cs=Get-CimInstance Win32_ComputerSystem
-$b=Get-CimInstance Win32_BIOS
-$c=Get-CimInstance Win32_Processor
-$d=(Get-CimInstance Win32_DiskDrive | ForEach-Object { $_.Model + ' [' + $_.Status + ']' }) -join ' | '
-$l=Get-CimInstance SoftwareLicensingProduct | Where-Object { $_.Name -like 'Windows*' -and $_.PartialProductKey } | Select-Object -First 1
-if($l.GracePeriodRemaining -gt 0){
-  $exp=(Get-Date).AddMinutes($l.GracePeriodRemaining).ToString('dd-MMM-yyyy HH:mm') + ' (' + [math]::Round($l.GracePeriodRemaining/1440,1) + ' Days Left)'
-}elseif($l.LicenseStatus -eq 1){
-  $exp='Permanent Activation (Never Expires)'
-}else{
-  $exp='Not Activated / Expired'
-}
-$st=switch($l.LicenseStatus){1{'Activated (Licensed)'}5{'Not Activated'}default{'Grace / Unlicensed'}}
-$out=@(
-  'WIN='+$os.Caption,
-  'BUILD='+$os.BuildNumber+' ('+$os.OSArchitecture+')',
-  'ACT='+$st,
-  'EXP='+$exp,
-  'KEY='+$l.PartialProductKey,
-  'MOD='+$cs.Manufacturer+' '+$cs.Model,
-  'SER='+$b.SerialNumber,
-  'BIOS='+$b.SMBIOSBIOSVersion,
-  'CPU='+$c.Name,
-  'RAM='+[math]::Round($cs.TotalPhysicalMemory/1GB,2)+' GB',
-  'DISK='+$d
-)
-$out | Out-File -Encoding UTF8 "$env:USERPROFILE\\Desktop\\falcon-sysinfo.txt"`;
-
-function toUTF16LEBase64(str){
-  const buf = new ArrayBuffer(str.length * 2);
-  const view = new DataView(buf);
-  for(let i=0;i<str.length;i++) view.setUint16(i*2, str.charCodeAt(i), true);
-  let bin = '';
-  const bytes = new Uint8Array(buf);
-  for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin);
-}
-
-const safeWinCmd = 'powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ' + toUTF16LEBase64(psScript);
-document.getElementById('cmd1').innerText = safeWinCmd;
-
-function copyWinCmd(){
-  navigator.clipboard.writeText(safeWinCmd);
-  alert("Command Copied! Paste it into CMD or PowerShell and press Enter.");
-}
-
 const res={win:'PENDING',bat:'PENDING',kbd:'PENDING',dsp:'PENDING',cam:'PENDING',aud:'PENDING',mou:'PENDING',str:'PENDING',net:'PENDING'};
 function cls(i){document.getElementById(i).style.display='none'}
 function tab(id){
@@ -346,7 +299,7 @@ function mark(m,s){
   res[m]=s;const d=document.getElementById('d-'+m);
   d.classList.remove('pass','fail');d.classList.add(s==='PASS'?'pass':'fail');
 }
-function cp(i){navigator.clipboard.writeText(document.getElementById(i).innerText);alert("Copied! Paste in CMD.")}
+function cp(i){navigator.clipboard.writeText(document.getElementById(i).innerText);alert("Copied! Paste in CMD and press Enter.")}
 
 async function initSys(){
   const ua=navigator.userAgent;let os="Unknown";
@@ -371,18 +324,23 @@ async function initSys(){
   if('getBattery' in navigator){navigator.getBattery().then(b=>{const u=()=>{document.getElementById('sbat').innerText=Math.round(b.level*100)+"% ("+(b.charging?"Charging":"Battery")+")"};u();b.onlevelchange=u;b.onchargingchange=u})}
 }
 
-function readSys(ev){
+function readWin(ev){
   const f=ev.target.files[0];if(!f)return;
   const r=new FileReader();
   r.onload=e=>{
-    const d={};e.target.result.split(/\r?\n/).forEach(l=>{const i=l.indexOf('=');if(i>-1)d[l.slice(0,i).trim()]=l.slice(i+1).trim()});
+    const txt=e.target.result;
+    const osName=(txt.match(/OS Name:\s*(.+)/i)||[])[1]||"Windows";
+    const osVer=(txt.match(/OS Version:\s*(.+)/i)||[])[1]||"";
+    const licStatus=(txt.match(/License Status:\s*(.+)/i)||[])[1]||"Unknown";
+    const pKey=(txt.match(/Partial Product Key:\s*(.+)/i)||[])[1]||"N/A";
+    const expLine=txt.split(/\r?\n/).find(l=>l.toLowerCase().includes('permanently activated')||l.toLowerCase().includes('expire')||l.toLowerCase().includes('notification'))||"Check status above";
+
+    const isAct=licStatus.toLowerCase().includes('licensed');
     const box=document.getElementById('res-win');box.style.display='block';
-    if(!d.WIN){box.innerHTML='<p style="color:var(--err)">Invalid file. Upload falcon-sysinfo.txt</p>';return}
-    const ok=(d.ACT||'').includes('Activated');
-    document.getElementById('sos').innerText=d.WIN;
-    document.getElementById('rmod').value=(d.MOD||'')+' / SN: '+(d.SER||'');
-    document.getElementById('rwin').value=d.WIN+' - '+d.ACT;
-    box.innerHTML='<table class="itbl"><tr><td>Windows Edition</td><td>'+d.WIN+' (Build '+d.BUILD+')</td></tr><tr><td>Activation Status</td><td style="color:'+(ok?'var(--ok)':'var(--err)')+'">'+d.ACT+'</td></tr><tr><td>License Expiry</td><td style="color:var(--warn)">'+d.EXP+'</td></tr><tr><td>Partial Key</td><td>XXXXX-XXXXX-XXXXX-XXXXX-'+(d.KEY||'NONE')+'</td></tr><tr><td>Model &amp; Serial</td><td>'+d.MOD+' | SN: '+d.SER+'</td></tr><tr><td>BIOS &amp; RAM</td><td>'+d.BIOS+' | '+d.RAM+'</td></tr><tr><td>Processor</td><td>'+d.CPU+'</td></tr><tr><td>Disk &amp; SMART</td><td>'+d.DISK+'</td></tr></table>';
+    document.getElementById('sos').innerText=osName.trim();
+    document.getElementById('rwin').value=osName.trim()+' ('+licStatus.trim()+')';
+
+    box.innerHTML='<table class="itbl"><tr><td>Windows Edition</td><td>'+osName.trim()+'</td></tr><tr><td>OS Build Version</td><td>'+osVer.trim()+'</td></tr><tr><td>Activation Status</td><td style="color:'+(isAct?'var(--ok)':'var(--err)')+';font-size:1.05rem">'+licStatus.trim()+'</td></tr><tr><td>Expiration / Validity</td><td style="color:var(--warn)">'+expLine.trim()+'</td></tr><tr><td>Product Key (Last 5)</td><td>XXXXX-XXXXX-XXXXX-XXXXX-'+pKey.trim()+'</td></tr></table>';
   };r.readAsText(f);
 }
 
@@ -404,7 +362,6 @@ function readBat(ev){
   };r.readAsText(f);
 }
 
-/* ================= KEYBOARD WITH SOUND & DOUBLE PRESS HIGHLIGHT ================= */
 const rows=[['Escape','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Delete'],['Backquote','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Backslash'],['CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight'],['ControlLeft','MetaLeft','AltLeft','Space','AltRight','ControlRight','ArrowLeft','ArrowUp','ArrowDown','ArrowRight']];
 const lbl={Escape:'ESC',Backquote:'`',Minus:'-',Equal:'=',Backspace:'BKSP',Tab:'TAB',BracketLeft:'[',BracketRight:']',Backslash:'\\',CapsLock:'CAPS',Semicolon:';',Quote:"'",Enter:'ENTER',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ControlLeft:'CTRL',MetaLeft:'WIN',AltLeft:'ALT',Space:'SPACE',AltRight:'ALT',ControlRight:'CTRL',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',Delete:'DEL'};
 let aKeys=new Set(),keyCounts={},totalPresses=0,mRol=0,audioCtx=null;
