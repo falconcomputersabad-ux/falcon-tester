@@ -112,12 +112,12 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 
   <div id="p-win" class="pnl act">
     <div class="phdr">
-      <div><h2>Windows Edition, Activation, Expiry &amp; System Info</h2><p style="color:var(--mut);font-size:.85rem">Run command in CMD/PowerShell and upload <b>falcon-sysinfo.txt</b> from Desktop.</p></div>
+      <div><h2>Windows Edition, Activation, Expiry &amp; System Info</h2><p style="color:var(--mut);font-size:.85rem">Click Copy Command, paste in Windows CMD or PowerShell, then upload <b>falcon-sysinfo.txt</b> from Desktop.</p></div>
       <div style="display:flex;gap:8px"><button class="ok" onclick="mark('win','PASS')">Pass</button><button class="err" onclick="mark('win','FAIL')">Fail</button></div>
     </div>
     <div class="cbox">
-      <span id="cmd1">powershell -NoProfile -Command "$os=Get-CimInstance Win32_OperatingSystem;$cs=Get-CimInstance Win32_ComputerSystem;$b=Get-CimInstance Win32_BIOS;$c=Get-CimInstance Win32_Processor;$d=(Get-CimInstance Win32_DiskDrive|%{$_.Model+' ['+$_.Status+']'}) -join ' | ';$l=Get-CimInstance SoftwareLicensingProduct -Filter \"Name like 'Windows%' and PartialProductKey is not null\"|Select -First 1;$exp=if($l.GracePeriodRemaining -gt 0){(Get-Date).AddMinutes($l.GracePeriodRemaining).ToString('dd-MMM-yyyy')+' ('+[math]::Round($l.GracePeriodRemaining/1440,1)+' Days Left)'}elseif($l.LicenseStatus -eq 1){'Permanent Activation (Never Expires)'}else{'Not Activated / Expired'};$st=switch($l.LicenseStatus){1{'Activated (Licensed)'}5{'Not Activated'}default{'Grace / Unlicensed'}};@('WIN='+$os.Caption,'BUILD='+$os.BuildNumber,'ACT='+$st,'EXP='+$exp,'KEY='+$l.PartialProductKey,'MOD='+$cs.Manufacturer+' '+$cs.Model,'SER='+$b.SerialNumber,'BIOS='+$b.SMBIOSBIOSVersion,'CPU='+$c.Name,'RAM='+[math]::Round($cs.TotalPhysicalMemory/1GB,2)+' GB','DISK='+$d)|Out-File -Encoding UTF8 \"$env:USERPROFILE\Desktop\falcon-sysinfo.txt\""</span>
-      <button class="sec" onclick="cp('cmd1')">Copy</button>
+      <span id="cmd1">Click Copy button to copy Windows &amp; License Audit Command</span>
+      <button class="sec" onclick="copyWinCmd()">Copy Command</button>
     </div>
     <input type="file" accept=".txt" onchange="readSys(event)" style="background:var(--bg);padding:9px;border-radius:6px;border:1px solid var(--brd);color:#fff;margin-top:8px">
     <div class="rcard" id="res-win"></div>
@@ -314,6 +314,14 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 <footer id="sfoot">Falcon Tester Pro • Complete Hardware Diagnostic Suite</footer>
 
 <script>
+const winAuditCmd = 'powershell -NoProfile -Command "$os=Get-CimInstance Win32_OperatingSystem;$cs=Get-CimInstance Win32_ComputerSystem;$b=Get-CimInstance Win32_BIOS;$c=Get-CimInstance Win32_Processor;$d=(Get-CimInstance Win32_DiskDrive|%{$_.Model+\' [\'+$_.Status+\']\'}) -join \' | \';$l=Get-CimInstance SoftwareLicensingProduct -Filter \\"Name like \'Windows%\' and PartialProductKey is not null\\"|Select -First 1;$exp=if($l.GracePeriodRemaining -gt 0){(Get-Date).AddMinutes($l.GracePeriodRemaining).ToString(\'dd-MMM-yyyy\')+\' (\'+[math]::Round($l.GracePeriodRemaining/1440,1)+\' Days Left)\'}elseif($l.LicenseStatus -eq 1){\'(Never Expires)\'}else{\'Not Activated / Expired\'};$st=switch($l.LicenseStatus){1{\'Activated (Licensed)\'}5{\'Not Activated\'}default{\'Grace / Unlicensed\'}};@(\'WIN=\'+$os.Caption,\'BUILD=\'+$os.BuildNumber,\'ACT=\'+$st,\'EXP=\'+$exp,\'KEY=\'+$l.PartialProductKey,\'MOD=\'+$cs.Manufacturer+\' \'+$cs.Model,\'SER=\'+$b.SerialNumber,\'BIOS=\'+$b.SMBIOSBIOSVersion,\'CPU=\'+$c.Name,\'RAM=\'+[math]::Round($cs.TotalPhysicalMemory/1GB,2)+\' GB\',\'DISK=\'+$d)|Out-File -Encoding UTF8 \\"$env:USERPROFILE\\Desktop\\falcon-sysinfo.txt\\""';
+document.getElementById('cmd1').innerText = winAuditCmd;
+
+function copyWinCmd(){
+  navigator.clipboard.writeText(winAuditCmd);
+  alert("Windows Audit Command copied! Paste it into CMD or PowerShell and press Enter.");
+}
+
 const defCfg={title:"Falcon Tester",sub:"Laptop Hardware, Windows License & Performance Suite",ban:"",foot:"Falcon Tester Pro • Complete Hardware Diagnostic Suite",pass:"admin123",mods:{win:true,bat:true,kbd:true,dsp:true,cam:true,aud:true,mou:true,str:true,net:true}};
 let cfg=JSON.parse(localStorage.getItem('ft_pro'))||defCfg;
 const res={win:'PENDING',bat:'PENDING',kbd:'PENDING',dsp:'PENDING',cam:'PENDING',aud:'PENDING',mou:'PENDING',str:'PENDING',net:'PENDING'};
@@ -493,7 +501,7 @@ async function runDisk(){
 }
 async function runNet(){
   document.getElementById('non').innerText=navigator.onLine?"Online":"Offline";if(!navigator.onLine)return;
-  let p=[];for(let i=0;i<3;i++){const t=performance.now();try{await fetch('https://google.com,{mode:'no-cors'});p.push(performance.now()-t)}catch(e){}}
+  let p=[];for(let i=0;i<3;i++){const t=performance.now();try{await fetch("https://google.com",{mode:"no-cors"});p.push(performance.now()-t)}catch(e){}}
   if(p.length)document.getElementById('nping').innerText=Math.round(p.reduce((a,b)=>a+b,0)/p.length)+" ms";
   const c=navigator.connection;document.getElementById('nspd').innerText=c&&c.downlink?"~"+c.downlink+" Mbps":"Active";
 }
