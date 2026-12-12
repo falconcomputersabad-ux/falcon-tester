@@ -185,21 +185,25 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:.8rem;border-to
 
   <div id="p-cam" class="pnl">
     <div class="phdr">
-      <div><h2>Webcam &amp; Live Microphone Audio Test</h2><p style="color:var(--mut);font-size:.85rem">Speak into the mic—you will hear your live voice through the speakers.</p></div>
+      <div><h2>Webcam &amp; Live Microphone Audio Test</h2><p style="color:var(--mut);font-size:.85rem">Click Start Camera &amp; Mic—allow browser permission at the top-left to test video and live voice.</p></div>
       <div style="display:flex;gap:8px"><button class="ok" onclick="mark('cam','PASS')">Pass</button><button class="err" onclick="mark('cam','FAIL')">Fail</button></div>
     </div>
     <div class="g2">
       <div class="scard">
-        <button onclick="startCam()">Start Camera &amp; Live Mic</button>
-        <button class="sec" onclick="stopCam()">Stop</button>
-        <p id="cinfo" style="margin-top:8px;font-size:.84rem;color:#38bdf8">Inactive</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button onclick="startCam()">Start Camera</button>
+          <button class="ok" onclick="startMic()">Start Live Mic</button>
+          <button class="err" onclick="stopAllMedia()">Stop All</button>
+        </div>
+        <p id="cinfo" style="margin-top:8px;font-size:.84rem;color:#38bdf8">Camera Inactive</p>
         <video id="vid" autoplay playsinline muted></video>
       </div>
       <div class="scard">
         <h3>Live Microphone Level &amp; Voice Playback</h3>
         <label class="pill" style="margin-top:8px;cursor:pointer"><input type="checkbox" id="mic-hear" checked onchange="toggleMicHear()"> Live Voice Playback (Hear Yourself)</label>
         <div class="mmeter"><div class="mfill" id="mbar"></div></div>
-        <p id="mstat" style="margin-top:10px;font-size:.88rem;color:var(--ok)">Waiting...</p>
+        <p id="mstat" style="margin-top:10px;font-size:.88rem;color:var(--ok)">Mic Inactive</p>
+        <audio id="mic-player" autoplay playsinline style="display:none"></audio>
       </div>
     </div>
   </div>
@@ -468,53 +472,88 @@ function dsp(i){ci=i;const o=document.getElementById('scr-ov');o.style.display='
 function nxtDsp(){ci=(ci+1)%cols.length;document.getElementById('scr-ov').style.background=cols[ci]}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.getElementById('scr-ov').style.display='none'});
 
-let ms=null,ma=null,micCtx=null,micGain=null;
+/* ================= INDEPENDENT WEBCAM & LIVE MIC PLAYBACK ================= */
+let camStream=null,micStream=null,ma=null,micCtx=null;
+
 async function startCam(){
   try{
-    ms=await navigator.mediaDevices.getUserMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const v=document.getElementById('vid');v.srcObject=ms;
-    v.onloadedmetadata=()=>{document.getElementById('cinfo').innerText="Resolution: "+v.videoWidth+"x"+v.videoHeight};
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      alert("Browser blocked camera (HTTPS required).");
+      return;
+    }
+    camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    const v = document.getElementById('vid');
+    v.srcObject = camStream;
+    await v.play();
+    v.onloadedmetadata = () => {
+      document.getElementById('cinfo').innerText = "Active Camera: " + v.videoWidth + "x" + v.videoHeight;
+    };
+  }catch(e){
+    document.getElementById('cinfo').innerText = "Camera Error: " + e.message;
+    alert("Camera Error: " + e.message + "\n\nCheck: 1) Windows Camera Privacy Settings ON\n2) Browser site permission allowed\n3) No other app (Zoom/Meet) using camera.");
+  }
+}
 
-    micCtx=new(window.AudioContext||window.webkitAudioContext)();
-    const src=micCtx.createMediaStreamSource(ms);
-    const an=micCtx.createAnalyser();
-    an.fftSize=128;
+async function startMic(){
+  try{
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      video: false
+    });
 
-    micGain=micCtx.createGain();
-    micGain.gain.value=document.getElementById('mic-hear').checked?1.0:0.0;
+    // Direct HTML5 Audio element for zero-latency reliable live voice playback
+    const player = document.getElementById('mic-player');
+    player.srcObject = micStream;
+    player.muted = !document.getElementById('mic-hear').checked;
+    await player.play();
 
+    // Visualizer bar
+    micCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(micCtx.state === 'suspended') await micCtx.resume();
+    const src = micCtx.createMediaStreamSource(micStream);
+    const an = micCtx.createAnalyser();
+    an.fftSize = 128;
     src.connect(an);
-    src.connect(micGain);
-    micGain.connect(micCtx.destination);
 
-    const da=new Uint8Array(an.frequencyBinCount);
-    const mbar=document.getElementById('mbar');
-    document.getElementById('mstat').innerText="Live Mic Active! Speak to hear your voice.";
+    const da = new Uint8Array(an.frequencyBinCount);
+    const mbar = document.getElementById('mbar');
+    document.getElementById('mstat').innerText = "Live Mic Active! Speak now to hear your voice.";
 
     function up(){
-      if(!ms)return;
+      if(!micStream) return;
       an.getByteFrequencyData(da);
-      let avg=da.reduce((a,b)=>a+b,0)/da.length;
-      const scale=Math.min(1,avg/45);
-      mbar.style.transform='scaleX('+scale+')';
-      ma=requestAnimationFrame(up);
+      let avg = da.reduce((a,b)=>a+b,0)/da.length;
+      const scale = Math.min(1, avg/40);
+      mbar.style.transform = 'scaleX(' + scale + ')';
+      ma = requestAnimationFrame(up);
     }
     up();
-  }catch(e){alert("Camera/Mic Error: "+e.message)}
+  }catch(e){
+    document.getElementById('mstat').innerText = "Mic Error: " + e.message;
+    alert("Microphone Error: " + e.message);
+  }
 }
+
 function toggleMicHear(){
-  if(micGain)micGain.gain.value=document.getElementById('mic-hear').checked?1.0:0.0;
+  const player = document.getElementById('mic-player');
+  player.muted = !document.getElementById('mic-hear').checked;
 }
-function stopCam(){
-  if(ms){
-    ms.getTracks().forEach(t=>t.stop());
-    ms=null;
-    document.getElementById('vid').srcObject=null;
+
+function stopAllMedia(){
+  if(camStream){
+    camStream.getTracks().forEach(t=>t.stop());
+    camStream = null;
+    document.getElementById('vid').srcObject = null;
+    document.getElementById('cinfo').innerText = "Camera Stopped";
+  }
+  if(micStream){
+    micStream.getTracks().forEach(t=>t.stop());
+    micStream = null;
+    document.getElementById('mic-player').srcObject = null;
     cancelAnimationFrame(ma);
-    if(micCtx){micCtx.close();micCtx=null;micGain=null;}
-    document.getElementById('mbar').style.transform='scaleX(0)';
-    document.getElementById('mstat').innerText="Stopped.";
-    document.getElementById('cinfo').innerText="Inactive";
+    if(micCtx){ micCtx.close(); micCtx = null; }
+    document.getElementById('mbar').style.transform = 'scaleX(0)';
+    document.getElementById('mstat').innerText = "Mic Stopped";
   }
 }
 
